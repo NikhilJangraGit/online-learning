@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+
+{% block title %}Register - Join Vaish{% endblock %}
+
+{% block content %}
+<div class="flex justify-center items-center min-h-screen py-12">
+    <div class="w-full max-w-2xl px-4">
+        <div class="bg-white rounded-3xl shadow-2xl p-8 md:p-12 border border-gray-100">
+            <div class="mb-8 text-center">
+                <h2 class="text-5xl font-bold text-gray-900 mb-3">Create Your Account</h2>
+                <p class="text-gray-600 text-lg">Join thousands of learners or start teaching your expertise</p>
+            </div>
+            
+            <form method="post" class="space-y-5">
+                {% csrf_token %}
+                
+                <!-- Username Field -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2" for="id_username">
+                        <i class="fas fa-user text-indigo-600 mr-2"></i>Username
+                    </label>
+                    {{ form.username }}
+                    {% if form.username.errors %}
+                        <div class="mt-2 text-sm text-red-600 flex items-start gap-2">
+                            <i class="fas fa-exclamation-circle mt-0.5"></i>
+                            <div>{{ form.username.errors.0 }}</div>
+                        </div>
+                    {% endif %}
+                    <p class="text-xs text-gray-500 mt-1">3-30 characters, letters, numbers, and @/./+/-/_ allowed</p>
+                </div>
+                
+                <!-- Email Field -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2" for="id_email">
+                        <i class="fas fa-envelope text-indigo-600 mr-2"></i>Email Address
+                    </label>
+                    {{ form.email }}
+                    {% if form.email.errors %}
+                        <div class="mt-2 text-sm text-red-600 flex items-start gap-2">
+                            <i class="fas fa-exclamation-circle mt-0.5"></i>
+                            <div>{{ form.email.errors.0 }}</div>
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <!-- Password Field -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2" for="id_password1">
+                        <i class="fas fa-lock text-indigo-600 mr-2"></i>Password
+                    </label>
+                    {{ form.password1 }}
+                    {% if form.password1.errors %}
+                        <div class="mt-2 text-sm text-red-600 flex items-start gap-2">
+                            <i class="fas fa-exclamation-circle mt-0.5"></i>
+                            <div>
+                                {% for error in form.password1.errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
+                    <p class="text-xs text-gray-500 mt-1">At least 8 characters. Use uppercase, lowercase, numbers, and symbols.</p>
+                </div>
+                
+                <!-- Confirm Password Field -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2" for="id_password2">
+                        <i class="fas fa-lock-open text-indigo-600 mr-2"></i>Confirm Password
+                    </label>
+                    {{ form.password2 }}
+                    {% if form.password2.errors %}
+                        <div class="mt-2 text-sm text-red-600 flex items-start gap-2">
+                            <i class="fas fa-exclamation-circle mt-0.5"></i>
+                            <div>{{ form.password2.errors.0 }}</div>
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <!-- Non-field Errors -->
+                {% if form.non_field_errors %}
+                    <div class="bg-red-50 border-2 border-red-200 text-red-800 px-4 py-3 rounded-xl flex items-start gap-3">
+                        <i class="fas fa-times-circle text-red-600 mt-1"></i>
+                        <div>
+                            {% for error in form.non_field_errors %}
+                                <p class="font-semibold">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+                
+                <!-- Instructor Checkbox -->
+                <div class="bg-gradient-to-r from-indigo-50 to-purple-50 border-2 border-indigo-200 rounded-xl p-4 hover:border-indigo-300 transition">
+                    <label class="flex items-center gap-3 cursor-pointer">
+                        <input class="w-5 h-5 accent-indigo-600 cursor-pointer" type="checkbox" id="is_instructor" name="is_instructor">
+                        <div>
+                            <p class="font-semibold text-gray-900">Register as Instructor</p>
+                            <p class="text-sm text-gray-600">Create and sell your own courses</p>
+                        </div>
+                    </label>
+                </div>
+                
+                <!-- Submit Button -->
+                <button type="submit" class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold py-3 rounded-xl hover:from-indigo-700 hover:to-purple-700 transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl text-lg">
+                    <i class="fas fa-check-circle mr-2"></i>Create Account
+                </button>
+            </form>
+            
+            <!-- Login Link -->
+            <p class="text-center text-gray-600 mt-8">
+                Already have an account? 
+                <a href="{% url 'login' %}" class="text-indigo-600 font-bold hover:text-indigo-700 transition">Login here</a>
+            </p>
+            
+            <!-- Security Notice -->
+            <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 mt-6 text-sm text-blue-800">
+                <i class="fas fa-shield-alt text-blue-600 mr-2"></i>
+                <strong>Your data is secure:</strong> We use industry-standard encryption to protect your information.
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    #id_username, #id_email, #id_password1, #id_password2 {
+        @apply w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600 transition;
+    }
+</style>
+{% endblock %}

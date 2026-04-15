@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+    <!-- Profile Card -->
+    <div class="lg:col-span-1">
+        <div class="bg-white rounded-2xl shadow-lg p-6 border border-gray-200">
+            <h4 class="text-2xl font-bold mb-4 text-gray-900">Profile</h4>
+            <div class="space-y-3">
+                <div>
+                    <p class="text-gray-600 text-sm">Username</p>
+                    <p class="text-gray-900 font-semibold">{{ user.username }}</p>
+                </div>
+                <div>
+                    <p class="text-gray-600 text-sm">Email</p>
+                    <p class="text-gray-900 font-semibold">{{ user.email|default:'Not provided' }}</p>
+                </div>
+                <div>
+                    <p class="text-gray-600 text-sm">Role</p>
+                    <p class="inline-block px-3 py-1 rounded-full text-sm font-semibold {% if user.profile.is_instructor %}bg-purple-100 text-purple-800{% else %}bg-blue-100 text-blue-800{% endif %}">
+                        {{ user.profile.is_instructor|yesno:'Instructor,Student' }}
+                    </p>
+                </div>
+                <div>
+                    <p class="text-gray-600 text-sm">Joined</p>
+                    <p class="text-gray-900 font-semibold">{{ user.date_joined|date:'F j, Y' }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="lg:col-span-3 space-y-6">
+        <!-- Learning Summary -->
+        <div class="bg-white rounded-2xl shadow-lg p-6 border border-gray-200">
+            <h4 class="text-2xl font-bold mb-4 text-gray-900">Learning Summary</h4>
+            {% if enrollments %}
+                <p class="text-gray-600 mb-4">You are enrolled in <span class="font-semibold text-gray-900">{{ enrollments.count }}</span> course{{ enrollments.count|pluralize }}.</p>
+                <div class="space-y-3 mb-6">
+                    {% for enrollment in enrollments %}
+                    <div class="flex justify-between items-center p-4 bg-gray-50 rounded-lg border border-gray-200 hover:border-indigo-300 transition">
+                        <span class="text-gray-900 font-medium">{{ enrollment.course.title }}</span>
+                        <a href="{% url 'watch_course' enrollment.course.id %}" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition text-sm font-semibold">Continue</a>
+                    </div>
+                    {% endfor %}
+                </div>
+                <a href="{% url 'certificates' %}" class="inline-flex items-center px-5 py-3 bg-yellow-500 text-white rounded-full font-semibold hover:bg-yellow-600 transition">View My Certificates</a>
+            {% else %}
+                <div class="bg-blue-50 border border-blue-200 text-blue-800 px-4 py-3 rounded-lg">
+                    You have not enrolled in any courses yet.
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Instructor Control Panel -->
+        {% if user.profile.is_instructor %}
+        <div class="bg-white rounded-2xl shadow-lg p-6 border border-gray-200">
+            <h4 class="text-2xl font-bold mb-4 text-gray-900">Instructor Control Panel</h4>
+            {% if courses_taught %}
+                <p class="text-gray-600 mb-4">You teach <span class="font-semibold text-gray-900">{{ courses_taught.count }}</span> course{{ courses_taught.count|pluralize }}.</p>
+                <div class="space-y-3 mb-6">
+                    {% for course in courses_taught %}
+                    <div class="flex justify-between items-center p-4 bg-gray-50 rounded-lg border border-gray-200 hover:border-purple-300 transition">
+                        <span class="text-gray-900 font-medium">{{ course.title }}</span>
+                        <a href="{% url 'edit_course' course.id %}" class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition text-sm font-semibold">Edit</a>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="bg-indigo-50 border border-indigo-200 text-indigo-800 px-4 py-3 rounded-lg mb-6">
+                    You have not created any courses yet. Start by uploading one.
+                </div>
+            {% endif %}
+            <a href="{% url 'upload_course' %}" class="inline-block px-6 py-2 bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-lg hover:from-purple-700 hover:to-indigo-700 transition font-semibold">Create New Course</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

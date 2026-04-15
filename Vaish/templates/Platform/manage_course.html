@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage {{ course.title }}{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h2 class="text-4xl font-bold text-gray-900 mb-2">Manage: {{ course.title }}</h2>
+    <p class="text-gray-600">Course details, lessons, and student management</p>
+</div>
+
+<!-- Course Overview & Actions -->
+<div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-8">
+    <!-- Stats Cards -->
+    <div class="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-indigo-600">
+        <p class="text-gray-600 text-sm">Description</p>
+        <p class="text-gray-900 line-clamp-3 mt-2">{{ course.description }}</p>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-purple-600">
+        <p class="text-gray-600 text-sm">Price</p>
+        <p class="text-3xl font-bold text-indigo-600 mt-2">${{ course.price }}</p>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-green-600">
+        <p class="text-gray-600 text-sm">Total Students</p>
+        <p class="text-3xl font-bold text-green-600 mt-2">{{ enrollments.count }}</p>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-blue-600">
+        <p class="text-gray-600 text-sm">Lessons</p>
+        <p class="text-3xl font-bold text-blue-600 mt-2">{{ course.lessons.count }}</p>
+        <a href="{% url 'add_lesson' course.id %}" class="text-xs text-indigo-600 hover:text-indigo-700 mt-2 inline-block font-semibold">
+            <i class="fas fa-plus"></i> Add Lesson
+        </a>
+    </div>
+</div>
+
+<!-- Lessons Section -->
+{% if course.lessons.all %}
+<div class="bg-white rounded-2xl shadow-lg p-8 border border-gray-200 mb-8">
+    <h3 class="text-2xl font-bold text-gray-900 mb-6">Course Lessons</h3>
+    <div class="space-y-3">
+        {% for lesson in course.lessons.all %}
+        <div class="flex justify-between items-center p-4 bg-gray-50 rounded-lg border border-gray-200 hover:bg-gray-100 transition">
+            <div>
+                <p class="font-semibold text-gray-900">Lesson {{ lesson.order }}: {{ lesson.title }}</p>
+                <p class="text-sm text-gray-600">{{ lesson.description|truncatechars:80 }}</p>
+            </div>
+            <div class="text-xs text-gray-500">
+                {{ lesson.created_at|date:'M d' }}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% else %}
+<div class="bg-blue-50 border border-blue-200 text-blue-800 px-6 py-4 rounded-lg mb-8">
+    <i class="fas fa-info-circle mr-2"></i>
+    No lessons added yet. <a href="{% url 'add_lesson' course.id %}" class="font-semibold hover:underline">Add first lesson</a>
+</div>
+{% endif %}
+
+<!-- Enrolled Students Section -->
+<div class="bg-white rounded-2xl shadow-lg p-8 border border-gray-200">
+    <h3 class="text-2xl font-bold text-gray-900 mb-6">Enrolled Students</h3>
+    {% if enrollments %}
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead>
+                    <tr class="border-b-2 border-gray-200">
+                        <th class="text-left py-3 px-4 font-semibold text-gray-900">Student</th>
+                        <th class="text-left py-3 px-4 font-semibold text-gray-900">Enrollment Date</th>
+                        <th class="text-left py-3 px-4 font-semibold text-gray-900">Status</th>
+                        <th class="text-left py-3 px-4 font-semibold text-gray-900">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for enrollment in enrollments %}
+                    <tr class="border-b border-gray-100 hover:bg-gray-50 transition">
+                        <td class="py-3 px-4">
+                            <p class="font-medium text-gray-900">{{ enrollment.student.username }}</p>
+                            <p class="text-sm text-gray-600">{{ enrollment.student.email|default:'N/A' }}</p>
+                        </td>
+                        <td class="py-3 px-4">
+                            <span class="text-gray-700">{{ enrollment.enrolled_at|date:'M d, Y' }}</span>
+                        </td>
+                        <td class="py-3 px-4">
+                            {% if enrollment.student.id in blocked_student_ids %}
+                                <span class="px-3 py-1 bg-red-100 text-red-800 rounded-full text-xs font-semibold">Blocked</span>
+                            {% else %}
+                                <span class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-xs font-semibold">Active</span>
+                            {% endif %}
+                        </td>
+                        <td class="py-3 px-4">
+                            {% if enrollment.student.id in blocked_student_ids %}
+                                <a href="{% url 'unblock_student' course.id enrollment.student.id %}" class="px-3 py-1 bg-green-600 text-white text-xs rounded-lg hover:bg-green-700 transition inline-block">
+                                    Unblock
+                                </a>
+                            {% else %}
+                                <a href="{% url 'block_student' course.id enrollment.student.id %}" class="px-3 py-1 bg-red-600 text-white text-xs rounded-lg hover:bg-red-700 transition inline-block" onclick="return confirm('Block this student from the course?')">
+                                    Block
+                                </a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="bg-blue-50 border border-blue-200 text-blue-800 px-6 py-4 rounded-lg">
+            <i class="fas fa-info-circle mr-2"></i>
+            No students have enrolled yet.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

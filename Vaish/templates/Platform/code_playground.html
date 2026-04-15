@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+
+{% block title %}Code Playground{% endblock %}
+
+{% block content %}
+<div class="bg-gray-900 text-white rounded-3xl shadow-2xl p-8">
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-8">
+        <div>
+            <h2 class="text-4xl font-bold mb-2">Code Playground</h2>
+            <p class="text-gray-400">Write code, preview instantly, and explore a sleek developer-style interface.</p>
+        </div>
+        <div class="flex gap-3 flex-wrap items-center">
+            <div class="flex rounded-xl overflow-hidden border border-gray-700" role="group">
+                <button type="button" class="px-4 py-2 bg-indigo-600 text-white font-semibold transition active btn-lang" data-lang="html">HTML</button>
+                <button type="button" class="px-4 py-2 bg-gray-800 text-gray-300 font-semibold hover:bg-gray-700 transition btn-lang" data-lang="css">CSS</button>
+                <button type="button" class="px-4 py-2 bg-gray-800 text-gray-300 font-semibold hover:bg-gray-700 transition btn-lang" data-lang="js">JS</button>
+            </div>
+            <button id="run-btn" class="px-6 py-2 bg-indigo-600 text-white rounded-lg font-semibold hover:bg-indigo-700 transition">Run Code</button>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- Editor Panel -->
+        <div class="bg-gray-800 rounded-2xl p-4 border border-gray-700">
+            <div class="flex justify-between items-center mb-4 pb-4 border-b border-gray-700">
+                <div>
+                    <span id="editor-label" class="px-3 py-1 bg-blue-600 text-white text-xs font-bold rounded">HTML Editor</span>
+                </div>
+                <div class="text-gray-500 text-sm">Editor mode</div>
+            </div>
+            <div class="mb-3">
+                <span class="text-gray-400 text-sm">Tab:</span>
+                <strong id="tab-name" class="text-gray-200">HTML</strong>
+            </div>
+                <textarea id="html-code" class="code-editor" spellcheck="false"><!DOCTYPE html>
+<html>
+<head>
+    <title>EduFlow Demo</title>
+</head>
+<body>
+    <section>
+        <h1>Hello from EduFlow</h1>
+        <p>Start editing and press Run.</p>
+    </section>
+</body>
+</html></textarea>
+            <textarea id="css-code" class="code-editor hidden" spellcheck="false">body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #0f172a;
+    color: #e2e8f0;
+    margin: 0;
+    padding: 2rem;
+}
+section {
+    max-width: 720px;
+    margin: auto;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    padding: 2rem;
+    border-radius: 24px;
+}
+h1 {
+    color: #38bdf8;
+}</textarea>
+            <textarea id="js-code" class="code-editor hidden" spellcheck="false">const message = 'Welcome to EduFlow!';
+console.log(message);
+const output = document.createElement('p');
+output.textContent = message;
+document.body.appendChild(output);</textarea>
+        </div>
+
+        <!-- Preview Panel -->
+        <div class="bg-gray-800 rounded-2xl p-4 border border-gray-700">
+            <div class="flex justify-between items-center mb-4 pb-4 border-b border-gray-700">
+                <div>
+                    <span class="px-3 py-1 bg-green-600 text-white text-xs font-bold rounded">Live Preview</span>
+                </div>
+                <div class="text-gray-500 text-sm">Rendered output</div>
+            </div>
+            <iframe id="output" class="w-full rounded-xl" style="height: 400px; background: #020617; border: 1px solid rgba(148, 163, 184, 0.18);"></iframe>
+        </div>
+    </div>
+</div>
+
+<style>
+    .code-editor {
+        width: 100%;
+        min-height: 380px;
+        background: #0b1120;
+        color: #f8fafc;
+        border: 1px solid rgba(148, 163, 184, 0.16);
+        border-radius: 12px;
+        padding: 1rem;
+        font-family: 'Fira Code', 'Consolas', 'Courier New', monospace;
+        font-size: 0.95rem;
+        line-height: 1.6;
+        resize: vertical;
+    }
+    .code-editor:focus {
+        outline: none;
+        box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.18);
+    }
+    #output {
+        color: white;
+    }
+    .btn-lang {
+        transition: all 0.3s ease;
+    }
+    .btn-lang.active {
+        background-color: #4f46e5;
+    }
+</style>
+
+<script>
+const langButtons = document.querySelectorAll('.btn-lang');
+const editorLabel = document.getElementById('editor-label');
+const tabName = document.getElementById('tab-name');
+const htmlEditor = document.getElementById('html-code');
+const cssEditor = document.getElementById('css-code');
+const jsEditor = document.getElementById('js-code');
+const output = document.getElementById('output');
+const runButton = document.getElementById('run-btn');
+
+function setLanguage(language) {
+    htmlEditor.classList.toggle('hidden', language !== 'html');
+    cssEditor.classList.toggle('hidden', language !== 'css');
+    jsEditor.classList.toggle('hidden', language !== 'js');
+    editorLabel.textContent = `${language.toUpperCase()} Editor`;
+    tabName.textContent = language.toUpperCase();
+    langButtons.forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.lang === language);
+    });
+}
+
+function renderPreview() {
+    const html = htmlEditor.value;
+    const css = cssEditor.value;
+    const js = jsEditor.value;
+    const doc = output.contentDocument || output.contentWindow?.document;
+    if (!doc) return;
+    doc.open();
+    doc.write(`<!DOCTYPE html><html><head><style>body{color:white;background:#020617;margin:0;font-family:Arial, sans-serif;} ${css}</style></head><body>${html.replace(/<\/body>/i, '')}<script>${js}<\/script></body></html>`);
+    doc.close();
+}
+
+langButtons.forEach(button => {
+    button.addEventListener('click', () => setLanguage(button.dataset.lang));
+});
+
+runButton.addEventListener('click', renderPreview);
+
+setLanguage('html');
+renderPreview();
+</script>
+{% endblock %}
