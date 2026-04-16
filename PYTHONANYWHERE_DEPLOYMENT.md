@@ -11,10 +11,10 @@ In PythonAnywhere Bash:
 
 ```bash
 mkvirtualenv --python=python3.12 vaishenv
-pip install -r /home/yourusername/Online_Learning_Platform/requirements.txt
+pip install -r /home/vaishonline/online-learning/requirements.txt
 ```
 
-Replace `/home/yourusername/Online_Learning_Platform` with the actual path on PythonAnywhere.
+Replace `/home/vaishonline/online-learning` with the actual path on PythonAnywhere.
 
 ## 3. Update Django settings
 
@@ -22,7 +22,7 @@ In `Vaish/Vaish/settings.py`:
 
 ```python
 DEBUG = False
-ALLOWED_HOSTS = ['yourusername.pythonanywhere.com']
+ALLOWED_HOSTS = ['vaishonline.pythonanywhere.com']
 ```
 
 Also verify:
@@ -42,7 +42,7 @@ In the PythonAnywhere Web tab, edit the WSGI configuration file and use this con
 import os
 import sys
 
-path = '/home/yourusername/Online_Learning_Platform/Vaish'
+path = '/home/vaishonline/Online_Learning_Platform/Vaish'
 if path not in sys.path:
     sys.path.insert(0, path)
 
@@ -57,7 +57,7 @@ application = get_wsgi_application()
 In Bash:
 
 ```bash
-cd /home/yourusername/Online_Learning_Platform/Vaish
+cd /home/vaishonline/Online_Learning_Platform/Vaish
 workon vaishenv
 python manage.py migrate
 python manage.py collectstatic
@@ -67,7 +67,7 @@ python manage.py collectstatic
 
 In the Web tab, add two static mappings:
 
-- URL: `/static/` → Directory: `/home/yourusername/Online_Learning_Platform/Vaish/static`
+- URL: `/static/` → Directory: `/home/yourusername/Online_Learning_Platform/Vaish/staticfiles`
 - URL: `/media/` → Directory: `/home/yourusername/Online_Learning_Platform/Vaish/media`
 
 ## 7. Reload your web app
